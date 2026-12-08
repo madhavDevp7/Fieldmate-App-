@@ -128,6 +128,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
 .nl i{flex:none;width:22px;height:22px;border:2px solid rgba(20,32,58,.55);border-radius:7px;display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:700;margin-top:-1px}
 .nl[aria-pressed=true]{opacity:.55;text-decoration:line-through}
 .nl[aria-pressed=true] i{background:#1d2433;color:#fff;border-color:#1d2433}
+.nti{font-weight:800;font-size:16px;line-height:1.25;color:#1d2433;overflow-wrap:anywhere}
 .nl b{font-weight:700;color:rgba(20,32,58,.6);min-width:16px}
 .nsub{font-size:13px;color:rgba(20,32,58,.65);margin-top:2px}
 .nnew{position:sticky;top:8px;z-index:3}
@@ -434,7 +435,7 @@ body.menu-open .drawer{transform:none;visibility:visible}
     <div class="dr-row" id="rowSnd"><span class="lab">Sound</span><button type="button" class="tgl" id="swSnd" role="switch" aria-checked="true" aria-label="Sound" data-act="sndToggle"></button></div>
     <div class="dr-row"><span class="lab">Vibration</span><button type="button" class="tgl" id="swVib" role="switch" aria-checked="true" aria-label="Vibration" data-act="vibToggle"></button></div>
   </div>
-  <div class="dr-foot"><p class="ver">FieldMate v49</p><p class="credit">Designed &amp; developed by <b>Madhav Lokhande</b><br>© 2026 · All rights reserved</p></div>
+  <div class="dr-foot"><p class="ver">FieldMate v50</p><p class="credit">Designed &amp; developed by <b>Madhav Lokhande</b><br>© 2026 · All rights reserved</p></div>
 </aside>
 <nav class="tabs" id="tabs" aria-label="Sections">
   <div class="tabs-in">
@@ -470,7 +471,7 @@ body.menu-open .drawer{transform:none;visibility:visible}
 (function(){
 'use strict';
 var LS='dwf-state-v1';
-var APP_VER=49;
+var APP_VER=50;
 var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 var TL={visit:'Visit',reminder:'Reminder call',evening:'Evening call'};
@@ -498,8 +499,8 @@ function cleanShape(o){
   if(!isObj(o.profile))o.profile={};
   o.tracks=objs(o.tracks);
   o.tracks.forEach(function(t){t.doctors=objs(t.doctors);t.doctors.forEach(function(d){['products','medicals','own'].forEach(function(k){if(d[k]!==undefined&&!Array.isArray(d[k]))d[k]=[];});});});
-  o.tracks.forEach(function(t){t.doctors.forEach(function(d){if(d.mob!==undefined)d.mob=String(d.mob||'').replace(/[^\d+ ]/g,'').slice(0,16);});});
-  o.medicals=objs(o.medicals);o.activities=objs(o.activities);o.notes=objs(o.notes);o.sales=objs(o.sales);
+  o.tracks.forEach(function(t){t.doctors.forEach(function(d){if(d.place!==undefined)d.place=String(d.place||'').slice(0,60);if(d.mob!==undefined)d.mob=String(d.mob||'').replace(/[^\d+ ]/g,'').slice(0,16);});});
+  o.medicals=objs(o.medicals);o.medicals.forEach(function(m){if(m.dist!==undefined)m.dist=String(m.dist||'').slice(0,60);});o.activities=objs(o.activities);o.notes=objs(o.notes);o.sales=objs(o.sales);
   o.activities.forEach(function(a){a.entries=objs(a.entries);});
   o.sales.forEach(function(x){x.parties=objs(x.parties);x.parties.forEach(function(q){q.rows=objs(q.rows);});});
   if(!isObj(o.days))o.days={};
@@ -770,11 +771,11 @@ function welcomeHtml(){
 function noteLines(n){return String(n.text||'').split('\n').map(function(x){return x.trim();}).filter(Boolean);}
 function noteLineDone(n,i){return !!(n.ld&&n.ld[i]);}
 function dueNotes(iso){return S.notes.filter(function(n){return !n.done&&(!n.date||n.date<=iso);});}
-function dueLines(iso){var o=[];dueNotes(iso).forEach(function(n){var L=noteLines(n);L.forEach(function(t,i){if(!noteLineDone(n,i))o.push({t:t,n:n,i:i,multi:L.length>1});});});return o;}
+function dueLines(iso){var o=[];dueNotes(iso).forEach(function(n){var L=noteLines(n);if(!L.length&&n.title)o.push({t:'',n:n,i:0});L.forEach(function(t,i){if(!noteLineDone(n,i))o.push({t:t,n:n,i:i,multi:L.length>1});});});return o;}
 function noteRow(n,iso){
   var late=n.date&&n.date<iso,L=noteLines(n),multi=L.length>1;
   var body=multi?'<ol style="margin:0;padding-left:20px">'+L.map(function(t,i){return '<li'+(noteLineDone(n,i)?' style="color:var(--muted);text-decoration:line-through"':'')+'>'+esc(t)+'</li>';}).join('')+'</ol>':esc(L[0]||'');
-  return '<div class="nrow"><span class="nt">'+body+(n.date?'<span class="nd">'+(late?'Was due ':'Due ')+fmtShort(n.date)+'</span>':'')+'</span>'+
+  return '<div class="nrow"><span class="nt">'+(n.title?'<b style="display:block">'+esc(n.title)+'</b>':'')+body+(n.date?'<span class="nd">'+(late?'Was due ':'Due ')+fmtShort(n.date)+'</span>':'')+'</span>'+
     '<button type="button" class="btn" data-act="noteDone" data-id="'+esc(n.id)+'">Done</button></div>';
 }
 function remindCardHtml(iso){
@@ -789,13 +790,14 @@ function stickyHtml(n,iso){
     tx=idx.map(function(i){var d=noteLineDone(n,i);return '<button type="button" class="nl" data-act="noteLine" data-id="'+id+'" data-i="'+i+'" aria-pressed="'+d+'"><i aria-hidden="true">'+(d?'✓':'')+'</i><span><b>'+(i+1)+'.</b> '+esc(L[i])+'</span></button>';}).join('');
   }else tx=esc(L[0]||'');
   var left=L.filter(function(t,i){return !noteLineDone(n,i);}).length;
-  return '<div class="sn" data-c="'+esc(NCOL[n.c]?n.c:'y')+'"><div class="ty"><span>'+esc(n.ty||'General')+(multi?' · '+left+' of '+L.length+' left':'')+'</span><span>'+(n.pin?'📌':'')+'</span></div><div class="tx">'+tx+'</div>'+
+  return '<div class="sn" data-c="'+esc(NCOL[n.c]?n.c:'y')+'"><div class="ty"><span>'+esc(n.ty||'General')+(multi?' · '+left+' of '+L.length+' left':'')+'</span><span>'+(n.pin?'📌':'')+'</span></div>'+(n.title?'<div class="nti">'+esc(n.title)+'</div>':'')+'<div class="tx">'+tx+'</div>'+
     (n.date?'<span class="dt">'+(late?'Was due ':'Due ')+fmtShort(n.date)+'</span>':'')+
     '<div class="ac"><button type="button" data-act="noteDone" data-id="'+id+'">Done</button><button type="button" data-act="noteEdit" data-id="'+id+'">Edit</button><button type="button" data-act="notePin" data-id="'+id+'">'+(n.pin?'Unpin':'Pin')+'</button></div></div>';
 }
 function noteFormHtml(){
   var dr=ui.noteDraft,ed=!!ui.noteEdit;
   return '<section class="card nnew" style="display:grid;gap:12px"><b style="font-size:17px">'+(ed?'Edit note':'New note')+'</b>'+
+    '<input id="noteTitle" maxlength="60" placeholder="Title (optional)" aria-label="Title" value="'+esc(dr.h||'')+'" style="font-weight:700">'+
     '<textarea id="noteTxt" rows="4" placeholder="One point per line, e.g.&#10;Ask Sir about the scheme&#10;Collect adjustment stock" aria-label="Note">'+esc(dr.t)+'</textarea>'+
     '<p class="hint" style="margin:0;font-size:13px;color:var(--muted)">Press Enter for the next point. Several lines get numbered and tick boxes.</p>'+
     '<div class="tyseg" role="group" aria-label="Type">'+NTYPES.map(function(t){return '<button type="button" data-act="noteType" data-v="'+t+'" aria-pressed="'+(dr.ty===t)+'">'+t+'</button>';}).join('')+'</div>'+
@@ -810,7 +812,7 @@ function viewNotes(){
   return '<button type="button" class="btn small back" data-act="tab" data-tab="today">← Back to the app</button>'+
     (ui.noteForm?noteFormHtml():'<button type="button" class="btn primary block" data-act="noteNew" style="margin-top:4px">+ New note</button>')+
     '<h2>Your notes'+(open.length?' ('+open.length+')':'')+'</h2>'+(open.length?'<div class="sgrid">'+open.map(function(n){return stickyHtml(n,iso);}).join('')+'</div>':'<div class="card empty"><p>No active notes. Tap + New note.</p></div>')+
-    (done.length?'<h2>Done</h2><section class="card">'+done.map(function(n){var L=noteLines(n);return '<div class="nrow"><span class="nt" style="color:var(--muted);text-decoration:line-through">'+L.map(esc).join('<br>')+'</span><span style="display:flex;gap:6px"><button type="button" class="btn" data-act="noteUndo" data-id="'+esc(n.id)+'">Undo</button><button type="button" class="btn" data-act="noteDel" data-id="'+esc(n.id)+'">Delete</button></span></div>';}).join('')+'</section>':'')+
+    (done.length?'<h2>Done</h2><section class="card">'+done.map(function(n){var L=noteLines(n);return '<div class="nrow"><span class="nt" style="color:var(--muted);text-decoration:line-through">'+(n.title?'<b>'+esc(n.title)+'</b><br>':'')+L.map(esc).join('<br>')+'</span><span style="display:flex;gap:6px"><button type="button" class="btn" data-act="noteUndo" data-id="'+esc(n.id)+'">Undo</button><button type="button" class="btn" data-act="noteDel" data-id="'+esc(n.id)+'">Delete</button></span></div>';}).join('')+'</section>':'')+
     '<p class="hint" style="font-size:13px;color:var(--muted)">Doctor notes are written inside each doctor in Tracks. They show on Today under the doctor.</p>';
 }
 function greetHtml(){
@@ -827,15 +829,17 @@ function greetHtml(){
     if(dn.length)out+='<h3>Doctor reminders</h3><ul>'+dn.map(function(d){return '<li><b>'+esc(d.name)+'</b>: '+esc(d.note)+'</li>';}).join('')+'</ul>';
   }
   var nl=dueLines(iso);
-  if(nl.length)out+='<h3>Your notes</h3><ol style="margin:0;padding-left:22px">'+nl.slice(0,3).map(function(x){return '<li>'+esc(x.t)+'</li>';}).join('')+'</ol>'+(nl.length>3?'<p style="margin:6px 0 0;color:var(--muted)">+'+(nl.length-3)+' more in Notes</p>':'');
+  if(nl.length)out+='<h3>Your notes</h3><ol style="margin:0;padding-left:22px">'+nl.slice(0,3).map(function(x){return '<li>'+(x.n.title?'<b>'+esc(x.n.title)+'</b>'+(x.t?' \u00b7 ':''):'')+esc(x.t)+'</li>';}).join('')+'</ol>'+(nl.length>3?'<p style="margin:6px 0 0;color:var(--muted)">+'+(nl.length-3)+' more in Notes</p>':'');
   out+='<button type="button" class="btn primary block" data-act="greetOk">Start my day</button></div>';
   return out;
 }
 
 /* ---------- v37: what's new ---------- */
-var NEWS={ver:49,items:[
- {t:'Better Notes',d:'Write one point per line and they are numbered. Tick each point as you finish it, and tap Edit to change a note any time.'},
- {t:'Morning card',d:'Shows your top 3 points with a +more count, so it stays short.'}]};
+var NEWS={ver:50,items:[
+ {t:'Doctor place',d:'Each doctor now has a Place. Set it with the pencil on Today, or in the track editor.'},
+ {t:'Duplicate check',d:'In Tracks, a small line lists doctors with the same name so you can fix them.'},
+ {t:'Medical distributor',d:'Each medical can now store its distributor.'},
+ {t:'Note titles',d:'Give a note a bold title line. It is optional.'}]};
 function countUp(){
   try{if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;}catch(e){}
   document.querySelectorAll('#view [data-cu]').forEach(function(el){
@@ -1001,7 +1005,9 @@ function callHtml(d){
   return '<div class="dact"><a class="cbtn" href="tel:'+esc(n)+'">Call</a><a class="cbtn wa" href="https://wa.me/'+esc(waNum(d))+'" target="_blank" rel="noopener">WhatsApp</a></div>';
 }
 function dsHtml(d){
-  var cat=catalog(),h='<div class="dsh" role="dialog" aria-label="Edit doctor"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b style="font-size:18px">'+esc(d.name)+'</b><button type="button" class="btn small" data-act="dsClose">Done</button></div>'+
+  var cat=catalog(),h='<div class="dsh" role="dialog" aria-label="Edit doctor"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b style="font-size:18px">Edit doctor</b><button type="button" class="btn small" data-act="dsClose">Done</button></div>'+
+   '<div class="field"><label for="dsName">Doctor name</label><input id="dsName" data-dsf="name" value="'+esc(d.name)+'" autocomplete="off"></div>'+
+   '<div class="field"><label for="dsPlace">Place (village or area)</label><input id="dsPlace" data-dsf="place" placeholder="e.g. Bambavade" value="'+esc(d.place||'')+'" autocomplete="off"></div>'+
    '<div class="lbl">Products they prescribe</div>';
   h+=cat.length?'<div class="chips" style="margin:0">'+cat.map(function(p){var on=d.products.some(function(x){return x.toLowerCase()===p.toLowerCase();});return '<button type="button" class="pchip" data-act="dsProd" data-p="'+esc(p)+'" aria-pressed="'+on+'">'+esc(p)+'</button>';}).join('')+'</div>':'<p class="hint">Add your product portfolio first (menu, Product portfolio).</p>';
   h+='<div class="field"><label for="dsMob">Mobile number</label><input id="dsMob" data-dsf="mob" inputmode="tel" placeholder="10 digit mobile" value="'+esc(d.mob||'')+'"></div>'+
@@ -1075,7 +1081,7 @@ function viewToday(){
       return '<div class="doc'+(on?' on':'')+'" data-type="'+(on?v.type:'')+'" data-flag="'+flag+'">'+
         '<button type="button" class="doc-main" data-act="toggleDoc" data-id="'+esc(d.id)+'" aria-pressed="'+on+'">'+
           '<span class="tick" aria-hidden="true">'+CHECK+'</span>'+
-          '<span class="doc-text"><span class="doc-name">'+esc(d.name)+'</span><span class="doc-meta'+(stale?' stale':'')+'">'+meta+'</span>'+(d.note&&String(d.note).trim()?'<span class="remind">Remind: '+esc(d.note)+'</span>':'')+tagHtml+'</span>'+
+          '<span class="doc-text"><span class="doc-name">'+esc(d.name)+'</span><span class="doc-meta'+(stale?' stale':'')+'">'+(d.place?esc(d.place)+' \u00b7 ':'')+meta+'</span>'+(d.note&&String(d.note).trim()?'<span class="remind">Remind: '+esc(d.note)+'</span>':'')+tagHtml+'</span>'+
         '</button><button type="button" class="dpen" data-act="dsOpen" data-id="'+esc(d.id)+'" aria-label="Edit '+esc(d.name)+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>'+prods+medHtml+callHtml(d)+addRow+(on?segHtml(v):'')+'</div>';
     }).join('')+'</div>';
   }
@@ -1154,6 +1160,20 @@ function viewNewTrack(){
     '<p class="ntn" style="margin-bottom:0">Which day does this track go on?</p><div class="seg ntd">'+days+'</div>'+tail+
     '<button type="button" class="btn block" style="margin-top:14px" data-act="ntCancel">Cancel</button></div>';
 }
+function dupGroups(){
+  var m={};
+  S.tracks.forEach(function(t){t.doctors.forEach(function(d){
+    var k=String(d.name||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/\bdr\b\.?/g,'').replace(/[^a-z ]/g,'').split(/\s+/).filter(Boolean).join(' ');
+    if(!k)return;(m[k]=m[k]||[]).push({d:d,t:t});
+  });});
+  return Object.keys(m).filter(function(k){return m[k].length>1;}).map(function(k){return m[k];});
+}
+function dupHtml(){
+  var g=dupGroups();if(!g.length)return '';
+  return '<details class="card setup"><summary><span><span class="sum-main">'+g.length+' possible duplicate'+(g.length===1?'':'s')+'</span><span class="sum-sub">Same doctor name more than once</span></span></summary><div class="fields">'+
+    g.map(function(a){return '<div style="display:grid;gap:6px"><b>'+esc(a[0].d.name)+'</b><div style="display:flex;gap:6px;flex-wrap:wrap">'+a.map(function(x){return '<button type="button" class="pchip" data-act="openTrack" data-id="'+esc(x.t.id)+'">'+esc(x.d.name)+' \u00b7 '+esc(x.t.name)+'</button>';}).join('')+'</div></div>';}).join('')+
+    '<p class="hint" style="margin:0;font-size:13px;color:var(--muted)">Tap one to open its track, then change the name or Remove it. Two different doctors with the same name are fine.</p></div></details>';
+}
 function viewTracks(){
   if(ui.newT)return viewNewTrack();
   var lastWorked={};
@@ -1169,7 +1189,7 @@ function viewTracks(){
   var planCard='<button type="button" class="tcard" data-act="planOpen" data-ym="'+pym+'"><span><span class="tn">Monthly plan</span><span class="ts">'+monthName(pym)+' \u00b7 '+(hasP?'saved':'not made yet')+'</span></span><span class="pill">'+(hasP?'View':'Make')+'</span></button>';
   if(!ui.allTracks){
     var nd=0;S.tracks.forEach(function(t){nd+=t.doctors.length;});
-    return planCard+'<button type="button" class="tcard" data-act="allTracks"><span><span class="tn">All tracks</span><span class="ts">'+S.tracks.length+' tracks \u00b7 '+nd+' doctors</span></span><span class="pill">Open</span></button>';
+    return planCard+dupHtml()+'<button type="button" class="tcard" data-act="allTracks"><span><span class="tn">All tracks</span><span class="ts">'+S.tracks.length+' tracks \u00b7 '+nd+' doctors</span></span><span class="pill">Open</span></button>';
   }
   return '<button type="button" class="btn small back" data-act="tracksHome">\u2190 Tracks</button>'+
     '<h2>'+S.tracks.length+' tracks</h2><div class="tlist">'+items+'</div>'+
@@ -1192,6 +1212,7 @@ function viewEditor(){
       '<button type="button" class="btn small danger" data-act="delDoc" data-id="'+esc(d.id)+'">'+'Remove'+'</button></div>'+
       '<div class="lbl">Products they prescribe</div>'+chips+medEditor(d)+keyToggle(d)+
       '<input data-f="d_note" data-did="'+esc(d.id)+'" value="'+esc(d.note||'')+'" placeholder="Note (clinic timing, what to remind)" aria-label="Note">'+
+      '<input data-f="d_place" data-did="'+esc(d.id)+'" value="'+esc(d.place||'')+'" placeholder="Place (village or area)" aria-label="Place">'+
       '<input data-f="d_mob" data-did="'+esc(d.id)+'" value="'+esc(d.mob||'')+'" inputmode="tel" placeholder="Mobile number" aria-label="Mobile number">'+
     '</div></details>';
   }).join('');
@@ -1244,7 +1265,7 @@ function medCard(m,docs,trackId){
   var shown=trackId?docs.filter(function(x){return x.t.id===trackId;}):docs;
   var names=shown.map(function(x){return x.d.name;}).join(', ');
   return '<button type="button" class="tcard" data-act="openMed" data-id="'+esc(m.id)+'"><span style="min-width:0"><span class="tn">'+esc(m.name)+'</span>'+
-    '<span class="ts">'+(m.phone?esc(m.phone):'No phone saved')+(names?' · '+esc(names):' · Not linked to a doctor')+'</span></span><span class="pill">Edit</span></button>';
+    '<span class="ts">'+(m.phone?esc(m.phone):'No phone saved')+(m.dist?' \u00b7 '+esc(m.dist):'')+(names?' · '+esc(names):' · Not linked to a doctor')+'</span></span><span class="pill">Edit</span></button>';
 }
 function medListHtml(){
   var map=medsByDoctor(),f=ui.medFilter,out='';
@@ -1537,6 +1558,7 @@ function viewMedEditor(){
   return '<button type="button" class="btn small back" data-act="backMeds">← All medicals</button>'+
     '<section class="card" style="display:grid;gap:12px">'+
       '<div class="field"><label for="mmName">Medical name</label><input id="mmName" data-f="mm_name" data-mid="'+esc(m.id)+'" value="'+esc(m.name)+'" autocomplete="off"></div>'+
+      '<div class="field"><label for="mmDist">Distributor</label><input id="mmDist" data-f="mm_dist" data-mid="'+esc(m.id)+'" list="stkList" value="'+esc(m.dist||'')+'" placeholder="e.g. Onkar Distributors" autocomplete="off"><datalist id="stkList">'+S.stockists.map(function(x){return '<option value="'+esc(x)+'">';}).join('')+'</datalist></div>'+
       '<div class="field"><label for="mmPhone">Phone number</label><input id="mmPhone" data-f="mm_phone" data-mid="'+esc(m.id)+'" inputmode="tel" value="'+esc(m.phone||'')+'" autocomplete="off"></div>'+
     '</section>'+
     '<h2>Doctors linked · '+docs.length+'</h2>'+
@@ -2855,15 +2877,15 @@ function act(a,ds){
     case 'openNotes':ui.noteForm=false;ui.noteEdit=null;ui.tab='notes';ui.restore=null;ui.handover=null;ui.confirm=null;ui.editTrack=null;ui.portfolio=false;render();window.scrollTo(0,0);break;
     case 'noteNew':ui.noteEdit=null;ui.noteForm=true;ui.noteDraft={t:'',d:'',ty:ui.noteDraft.ty,c:ui.noteDraft.c};render();setTimeout(function(){var t=$('#noteTxt');if(t)t.focus();},50);break;
     case 'noteCancel':ui.noteForm=false;ui.noteEdit=null;ui.noteDraft={t:'',d:'',ty:'General',c:'y'};render();break;
-    case 'noteEdit':{var ne=S.notes.find(function(x){return x.id===ds.id;});if(ne){ui.noteEdit=ne.id;ui.noteForm=true;ui.noteDraft={t:ne.text,d:ne.date||'',ty:ne.ty||'General',c:ne.c||'y'};render();window.scrollTo(0,0);}break;}
+    case 'noteEdit':{var ne=S.notes.find(function(x){return x.id===ds.id;});if(ne){ui.noteEdit=ne.id;ui.noteForm=true;ui.noteDraft={h:ne.title||'',t:ne.text,d:ne.date||'',ty:ne.ty||'General',c:ne.c||'y'};render();window.scrollTo(0,0);}break;}
     case 'noteLine':{var nm=S.notes.find(function(x){return x.id===ds.id;});if(nm){var li=+ds.i;nm.ld[li]=!nm.ld[li];var LL=noteLines(nm);if(LL.length&&LL.every(function(t,k){return nm.ld[k];})){nm.done=true;toast('All points done');}touch();render();}break;}
     case 'noteType':ui.noteDraft.ty=ds.v;render();break;
     case 'noteColor':ui.noteDraft.c=ds.v;render();break;
     case 'notePin':{var np=S.notes.find(function(x){return x.id===ds.id;});if(np){np.pin=!np.pin;touch();render();}break;}
-    case 'addNote':{var nt=ui.noteDraft.t.trim();if(!nt){toast('Type the note first');break;}
+    case 'addNote':{var nt=ui.noteDraft.t.trim(),nh=(ui.noteDraft.h||'').trim();if(!nt&&!nh){toast('Type the note first');break;}
       var oe=ui.noteEdit&&S.notes.find(function(x){return x.id===ui.noteEdit;});
-      if(oe){oe.text=nt;oe.date=ui.noteDraft.d||'';oe.ty=ui.noteDraft.ty;oe.c=ui.noteDraft.c;oe.ld=oe.ld.slice(0,noteLines(oe).length);}
-      else S.notes.push({id:rid(),text:nt,date:ui.noteDraft.d||'',ty:ui.noteDraft.ty,c:ui.noteDraft.c,pin:false,done:false,ld:[],created:Date.now()});
+      if(oe){oe.title=nh;oe.text=nt;oe.date=ui.noteDraft.d||'';oe.ty=ui.noteDraft.ty;oe.c=ui.noteDraft.c;oe.ld=oe.ld.slice(0,noteLines(oe).length);}
+      else S.notes.push({id:rid(),title:nh,text:nt,date:ui.noteDraft.d||'',ty:ui.noteDraft.ty,c:ui.noteDraft.c,pin:false,done:false,ld:[],created:Date.now()});
       ui.noteDraft={t:'',d:'',ty:ui.noteDraft.ty,c:ui.noteDraft.c};ui.noteForm=false;ui.noteEdit=null;touch();render();toast(oe?'Note saved':'Note added');break;}
     case 'noteDone':case 'noteUndo':{var nn1=S.notes.find(function(x){return x.id===ds.id;});if(nn1){nn1.done=(a==='noteDone');if(a==='noteUndo')nn1.ld=[];touch();render();}break;}
     case 'noteDel':S.notes=S.notes.filter(function(x){return x.id!==ds.id;});touch();render();break;
@@ -3213,11 +3235,12 @@ document.addEventListener('click',function(e){
 document.addEventListener('input',function(e){
   var el=e.target,f=el.dataset.f,t,d,day;
   if(el.dataset.adj){adjField(el);return;}
-  if(el.dataset.dsf){var dq=docById(ui.ds);if(dq){if(el.dataset.dsf==='mob')dq.mob=el.value.replace(/[^\d+ ]/g,'').slice(0,16);else dq.note=el.value;touch();}return;}
+  if(el.dataset.dsf){var dq=docById(ui.ds);if(dq){var fk=el.dataset.dsf;if(fk==='mob')dq.mob=el.value.replace(/[^\d+ ]/g,'').slice(0,16);else if(fk==='place')dq.place=el.value.slice(0,60);else if(fk==='name')dq.name=el.value;else dq.note=el.value;touch();}return;}
   if(el.id==='extraName'){ui.extra=el.value;return;}
   if(el.id==='ntName'){ui.newT.name=el.value;return;}
   if(el.id==='delTxt'){ui.delTxt=el.value;var db=$('#delAllBtn');if(db)db.disabled=String(el.value).trim().toUpperCase()!=='DELETE';return;}
   if(el.id==='noteTxt'){ui.noteDraft.t=el.value;return;}
+  if(el.id==='noteTitle'){ui.noteDraft.h=el.value;return;}
   if(el.id==='noteDate'){ui.noteDraft.d=el.value;return;}
   if(el.id==='bulkTxt'){ui.bulk=el.value;return;}
   if(el.id==='prodTxt'){ui.bulkProd=el.value;return;}
@@ -3241,11 +3264,13 @@ document.addEventListener('input',function(e){
     case 'd_name':d=docById(el.dataset.did);if(d){d.name=el.value;touch();}break;
     case 'd_prods':d=docById(el.dataset.did);if(d){d.products=parseProducts(el.value);touch();}break;
     case 'd_note':d=docById(el.dataset.did);if(d){d.note=el.value;touch();}break;
+    case 'd_place':d=docById(el.dataset.did);if(d){d.place=el.value.slice(0,60);touch();}break;
     case 'd_mob':d=docById(el.dataset.did);if(d){d.mob=el.value.replace(/[^\d+ ]/g,'').slice(0,16);touch();}break;
     case 'm_name':case 'm_phone':{
       var dr=ui.mdraft[el.dataset.did]||(ui.mdraft[el.dataset.did]={n:'',p:''});
       if(f==='m_name')dr.n=el.value;else dr.p=el.value;break;}
     case 'mm_name':{var mn=medById(el.dataset.mid);if(mn){mn.name=el.value;touch();}break;}
+    case 'mm_dist':{var md=medById(el.dataset.mid);if(md){md.dist=el.value.slice(0,60);touch();}break;}
     case 'mm_phone':{var mp=medById(el.dataset.mid);if(mp){mp.phone=el.value;touch();}break;}
     case 'an_date':ui.actNew.date=el.value;break;
     case 'an_amt':ui.actNew.amt=el.value;autoNew();break;
