@@ -456,6 +456,7 @@ body.menu-open .drawer{transform:none;visibility:visible}
 .ach.r i{background:var(--danger)}.ach.o i{background:var(--orange)}.ach.b i{background:var(--act)}
 .seg2{display:flex;background:var(--line);border-radius:12px;padding:3px;gap:2px}
 .seg2 button{flex:1;font:700 14px var(--font-body);padding:9px 0;border:0;border-radius:9px;background:transparent;color:var(--muted);cursor:pointer}
+.seg4 button{font-size:12.5px;padding:9px 1px;letter-spacing:-.01em}
 .seg2 button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
 .tick{width:30px;height:30px}
 .doc.nx{box-shadow:inset 4px 0 0 var(--orange)}
@@ -529,7 +530,7 @@ body.menu-open .drawer{transform:none;visibility:visible}
     <div class="dr-row"><span class="lab">Vibration</span><button type="button" class="tgl" id="swVib" role="switch" aria-checked="true" aria-label="Vibration" data-act="vibToggle"></button></div>
     <div class="dr-row" id="rowTheme"><span class="lab">Theme</span><div class="tyseg" id="themeSeg"><button type="button" data-act="theme" data-v="auto" aria-pressed="true">Auto</button><button type="button" data-act="theme" data-v="light" aria-pressed="false">Light</button><button type="button" data-act="theme" data-v="dark" aria-pressed="false">Dark</button></div></div>
   </div>
-  <div class="dr-foot"><p class="ver">FieldMate v55</p><p class="credit">Designed &amp; developed by <b>Madhav Lokhande</b><br>© 2026 · All rights reserved</p></div>
+  <div class="dr-foot"><p class="ver">FieldMate v56</p><p class="credit">Designed &amp; developed by <b>Madhav Lokhande</b><br>© 2026 · All rights reserved</p></div>
 </aside>
 <nav class="tabs" id="tabs" aria-label="Sections">
   <div class="tabs-in">
@@ -565,7 +566,7 @@ body.menu-open .drawer{transform:none;visibility:visible}
 (function(){
 'use strict';
 var LS='dwf-state-v1';
-var APP_VER=55;
+var APP_VER=56;
 function applyTheme(){var m='auto';try{m=localStorage.getItem('dwf-theme')||'auto';}catch(e){}var r=document.documentElement;if(m==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',m);document.querySelectorAll('#themeSeg button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v===m));});}
 applyTheme();
 var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -939,12 +940,10 @@ function greetHtml(){
 }
 
 /* ---------- v37: what's new ---------- */
-var NEWS={ver:55,items:[
- {t:'Samples',d:'Month, then Samples: add Received and Given, see what is in hand, and view or download the sample sheets. On Today tap + Sample under a doctor.'},
- {t:'Notes: 3 ways to write',d:'Choose Plain, Numbered or Checklist. A new note starts Plain.'},
- {t:'Expense sheet',d:'Now has View expense sheet and Download expense sheet.'},
- {t:'Adjustments',d:'Adjustments is now a switch at the top of Doctors.'},
- {t:'Track visits',d:'Each track shows how many times you visited it this month.'}]};
+var NEWS={ver:56,items:[
+ {t:'Samples moved',d:'Samples is now a switch at the top of Doctors: Tracks, Medicals, Adjustments, Samples.'},
+ {t:'Easier choosing',d:'In Samples, choose a product from a list, and choose a doctor track by track.'},
+ {t:'One place only',d:'Adjustments and Samples no longer appear on the Month screen.'}]};
 function countUp(){
   try{if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;}catch(e){}
   document.querySelectorAll('#view [data-cu]').forEach(function(el){
@@ -1142,7 +1141,7 @@ function remindersHtml(){
   var t=[];if(o)t.push('Overdue doctors');if(a)t.push('Pending Adjustment');if(b&&backupCardHtml())t.push('Backup');if(m)t.push('Month start');
   return '<details class="card setup"><summary><span><span class="sum-main">'+n+(n===1?' reminder':' reminders')+'</span><span class="sum-sub">'+t.join(' \u00b7 ')+'</span></span></summary><div class="fields">'+b+m+'</div></details>';
 }
-function docSeg(a){return '<div class="seg2" role="group" aria-label="Doctors">'+[['tracks','Tracks'],['medicals','Medicals'],['adj','Adjustments']].map(function(x){return '<button type="button" data-act="'+(x[0]==='adj'?'adjOpen':'tab')+'" data-tab="'+x[0]+'" aria-pressed="'+(a===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';}
+function docSeg(a){return '<div class="seg2 seg4" role="group" aria-label="Doctors">'+[['tracks','Tracks'],['medicals','Medicals'],['adj','Adjustments'],['samples','Samples']].map(function(x){return '<button type="button" data-act="'+(x[0]==='adj'?'adjOpen':(x[0]==='samples'?'samOpen':'tab'))+'" data-tab="'+x[0]+'" aria-pressed="'+(a===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';}
 function monthSeg(a){return '<div class="seg2" role="group" aria-label="Month">'+[['month','Summary'],['report','Report'],['activities','Activities']].map(function(x){return '<button type="button" data-act="tab" data-tab="'+x[0]+'" aria-pressed="'+(a===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';}
 function monthStats(ym){
   var cnt={};Object.keys(S.days).forEach(function(k){if(k.slice(0,7)!==ym)return;var seen={};S.days[k].visits.forEach(function(v){if(v.d&&!seen[v.d]){seen[v.d]=1;cnt[v.d]=(cnt[v.d]||0)+1;}});});
@@ -1163,8 +1162,6 @@ function viewMonth(){
    '<section class="card"><b style="font-size:16px">Tracks visited this month</b>'+(S.tracks.length?S.tracks.map(function(t){return '<div class="vtr" style="align-items:center"><span class="n">'+esc(t.name)+'</span><span style="flex:none">'+vcHtml(trackCount(t.id,ym)).replace(' this month','')+'</span></div>';}).join(''):'<p class="hint">No tracks yet.</p>')+'</section>'+
    '<section class="card"><b style="font-size:16px">Still to visit this month</b><p class="hint" style="margin-top:4px">'+st.once+' doctors have one visit so far, '+st.none+' have none.</p></section>'+
    '<button type="button" class="tcard" data-act="planOpen" data-ym="'+py+'"><span><span class="tn">Monthly plan</span><span class="ts">'+esc(monthName(py))+' \u00b7 '+(hasP?'saved':'not made yet')+'</span></span><span class="pill">'+(hasP?'View':'Make')+'</span></button>'+
-   adjCardHtml()+
-   '<button type="button" class="tcard" data-act="samOpen"><span><span class="tn">Samples</span><span class="ts">Received, given and in hand</span></span><span class="pill">Open</span></button>'+
    '<button type="button" class="tcard" data-act="openData" data-sec="bk"><span><span class="tn">Backup and Restore</span><span class="ts">Save a file or use an automatic copy</span></span><span class="pill">Open</span></button>';
 }
 function qsHead(t){return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b style="font-size:18px">'+t+'</b><button type="button" class="btn small" data-act="qClose">Close</button></div>';}
@@ -2356,12 +2353,36 @@ function samBalance(ym){
   return Object.keys(m).map(function(k){return m[k];}).sort(function(a,b){return a.p<b.p?-1:1;});
 }
 function lastUnit(p){for(var i=S.samples.length-1;i>=0;i--)if(S.samples[i].p===p&&S.samples[i].u)return S.samples[i].u;return 'Strip';}
+function samProducts(){
+  var m={};
+  (S.profile.portfolio||[]).forEach(function(p){m[p]=1;});
+  S.tracks.forEach(function(t){t.doctors.forEach(function(d){(d.products||[]).forEach(function(p){m[p]=1;});});});
+  S.adj.forEach(function(r){if(r.prod)m[r.prod]=1;});
+  S.samples.forEach(function(r){if(r.p)m[r.p]=1;});
+  return Object.keys(m).filter(function(x){return String(x).trim();}).sort(function(a,b){return a.toLowerCase()<b.toLowerCase()?-1:1;});
+}
+function sfProdList(){
+  var q=String(ui.sPq||'').trim().toLowerCase(),L=samProducts().filter(function(p){return !q||p.toLowerCase().indexOf(q)>=0;});
+  var h=L.map(function(p){return '<button type="button" class="qrow" data-act="sfPickP" data-p="'+esc(p)+'"><span>'+esc(p)+'</span></button>';}).join('');
+  var qq=String(ui.sPq||'').trim();
+  if(qq&&!samProducts().some(function(p){return p.toLowerCase()===qq.toLowerCase();}))h+='<button type="button" class="qrow" data-act="sfPickP" data-p="'+esc(qq)+'"><span>Use \u201c'+esc(qq)+'\u201d as a new product</span></button>';
+  return h||'<p class="hint">No products yet. Type the name above.</p>';
+}
+function sfDocPanel(){
+  return S.tracks.map(function(t){
+    var open=ui.sOpenT===t.id;
+    return '<div class="atr'+(open?' open':'')+'"><button type="button" class="atr-h" data-act="sfTrk" data-id="'+esc(t.id)+'" aria-expanded="'+open+'"><span class="atr-n">'+esc(t.name)+'</span><span class="atr-c">'+t.doctors.length+' doctors</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+
+      (open?'<div class="atr-b">'+(t.doctors.length?t.doctors.map(function(d){return '<div class="atr-d"><span class="atr-dn">'+esc(d.name)+(d.place?'<small>'+esc(d.place)+'</small>':'')+'</span><button type="button" class="btn primary" data-act="sfPickD" data-id="'+esc(d.id)+'">Select</button></div>';}).join(''):'<p class="hint">No doctors in this track.</p>')+'</div>':'')+'</div>';
+  }).join('');
+}
 function samFormHtml(){
-  var f=ui.sForm,out=f.k==='out',P=(S.profile.portfolio||[]);
-  var docs=[];S.tracks.forEach(function(t){t.doctors.forEach(function(d){docs.push(d.name);});});
+  var f=ui.sForm,out=f.k==='out',pk=ui.sPick;
+  var pbtn='<button type="button" class="atr-top'+(pk==='p'?' open':'')+'" data-act="sfPick" data-v="p"><span>'+esc(f.p||'Choose product')+'</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+
+    (pk==='p'?'<input id="sfPq" type="search" value="'+esc(ui.sPq||'')+'" placeholder="Search or type a new product" autocomplete="off" style="margin-top:8px"><div id="sfPlist" style="display:grid;gap:6px;margin-top:8px;max-height:300px;overflow:auto">'+sfProdList()+'</div>':'');
+  var dbtn=out?'<button type="button" class="atr-top'+(pk==='d'?' open':'')+'" data-act="sfPick" data-v="d"><span>'+esc(f.doc||'Choose doctor')+'</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'+(pk==='d'?'<div style="margin-top:6px">'+sfDocPanel()+'</div>':''):'';
   return '<section class="card" style="display:grid;gap:12px"><b style="font-size:17px">'+(out?'Sample given to a doctor':'Samples received from office')+'</b>'+
-    '<div class="field"><label for="sfP">Product</label><input id="sfP" list="sfPl" value="'+esc(f.p)+'" placeholder="Choose or type" autocomplete="off"><datalist id="sfPl">'+P.map(function(p){return '<option value="'+esc(p)+'">';}).join('')+'</datalist></div>'+
-    (out?'<div class="field"><label for="sfDoc">Doctor</label><input id="sfDoc" list="sfDl" value="'+esc(f.doc)+'" placeholder="Choose or type" autocomplete="off"><datalist id="sfDl">'+docs.map(function(n){return '<option value="'+esc(n)+'">';}).join('')+'</datalist></div>':'')+
+    '<div class="field"><label>Product</label>'+pbtn+'</div>'+
+    (out?'<div class="field"><label>Doctor</label>'+dbtn+'</div>':'')+
     '<div class="grid2"><div class="field"><label for="sfQ">Quantity</label><input id="sfQ" inputmode="numeric" value="'+esc(f.q)+'" autocomplete="off"></div>'+
     '<div class="field"><label for="sfU">Unit</label><select id="sfU">'+SUNITS.map(function(u){return '<option'+(f.u===u?' selected':'')+'>'+u+'</option>';}).join('')+'</select></div></div>'+
     '<div class="field"><label for="sfD">Date</label><input type="date" id="sfD" value="'+esc(f.d)+'"></div>'+
@@ -2369,7 +2390,7 @@ function samFormHtml(){
 }
 function viewSamples(){
   var ym=ui.smM||(ui.smM=curYm()),tb=ui.sTab||'stock',h='';
-  h='<button type="button" class="btn small back" data-act="tab" data-tab="month">\u2190 Month</button><h2>Samples</h2>'+
+  h='<h2>Samples</h2>'+
     '<section class="card"><div class="field"><label for="smM">Month</label><input type="month" id="smM" value="'+esc(ym)+'"></div></section>'+
     '<div class="seg2" role="group" aria-label="Samples">'+[['stock','Stock'],['given','Given'],['recv','Received']].map(function(x){return '<button type="button" data-act="samTab" data-v="'+x[0]+'" aria-pressed="'+(tb===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>'+
     '<div class="sbtns" style="margin:12px 0"><button type="button" class="btn primary" data-act="samNew" data-k="out">+ Given</button><button type="button" class="btn" data-act="samNew" data-k="in">+ Received</button></div>';
@@ -2386,8 +2407,7 @@ function viewSamples(){
 }
 function sfSet(el){
   var f=ui.sForm;if(!f||!el.id||el.id.slice(0,2)!=='sf')return false;
-  if(el.id==='sfP'){f.p=el.value;if(f.u===''||!f.uUser){f.u=lastUnit(el.value.trim());var us=$('#sfU');if(us)us.value=f.u;}}
-  else if(el.id==='sfDoc')f.doc=el.value;
+  if(el.id==='sfPq'){ui.sPq=el.value;var pl=$('#sfPlist');if(pl)pl.innerHTML=sfProdList();}
   else if(el.id==='sfQ')f.q=el.value.replace(/[^\d]/g,'');
   else if(el.id==='sfU'){f.u=el.value;f.uUser=1;}
   else if(el.id==='sfD')f.d=el.value;
@@ -3081,12 +3101,12 @@ function render(){
   else if(ui.tab==='activities')html=(ui.actView||ui.actTrack?'':monthSeg('activities'))+viewActivities();
   else if(ui.tab==='data')html=viewData();
   else if(ui.tab==='notes')html=viewNotes();
-  else if(ui.tab==='samples')html=viewSamples();
+  else if(ui.tab==='samples')html=docSeg('samples')+viewSamples();
   else if(ui.tab==='sale')html=viewSale();
   else html=(ui.plan||ui.portfolio||ui.editTrack?'':docSeg('tracks'))+(ui.plan?viewPlan():(ui.portfolio?viewPortfolio():(ui.editTrack?viewEditor():viewTracks())));
   if(ui.tab==='today'&&!welcomeNeeded()&&!isHoliday(ui.date)){var sn=dayOf(ui.date).visits.length;if(sn)html+='<div class="sendbar"><button type="button" class="btn primary" data-act="tab" data-tab="report"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>Send report \u00b7 '+sn+(sn===1?' doctor':' doctors')+'</button></div>';}
   v.innerHTML=html;
-  var curT=(ui.tab==='medicals'?'tracks':(ui.tab==='report'||ui.tab==='activities'||ui.tab==='samples'?'month':ui.tab));document.querySelectorAll('#tabs [data-tab]').forEach(function(b){b.setAttribute('aria-current',b.dataset.tab===curT?'page':'false');});qsRender();
+  var curT=(ui.tab==='medicals'?'tracks':(ui.tab==='report'||ui.tab==='activities'?'month':(ui.tab==='samples'?'tracks':ui.tab)));document.querySelectorAll('#tabs [data-tab]').forEach(function(b){b.setAttribute('aria-current',b.dataset.tab===curT?'page':'false');});qsRender();
   var n=isHoliday(ui.date)?0:dayOf(ui.date).visits.length,badge=$('#badge');
   badge.hidden=!n;badge.textContent=n;
   var nn=dueNotes(isoOf(new Date())).length,nb=$('#nbadge');if(nb){nb.hidden=!nn;nb.textContent=nn;}var nb2=$('#nbadge2');if(nb2){nb2.hidden=!nn;nb2.textContent=nn;}updDots();var mk=ui.tab+'|'+(ui.plan?'plan'+ui.plan.ym:'')+(ui.editTrack||ui.sale||ui.actView||ui.medTrack||ui.actTrack||ui.editMed||'')+(ui.adj?'adj'+(ui.adj.form?'f':''):'');if(window.__mk!==mk){var first=window.__mk===undefined;window.__mk=mk;if(!first){v.classList.remove('tin');void v.offsetWidth;v.classList.add('tin');countUp();}}
@@ -3111,10 +3131,14 @@ function act(a,ds){
     case 'svClose':ui.sv=null;render();window.scrollTo(0,0);break;
     case 'svDl':{var so=sheetBy(ds.k);saveFile(so.file+'.xlsx',ds.k==='exp'?xlsxExpense(ui.expM):xlsxSheets([so.sh]),'Saved');break;}
     case 'samOpen':ui.tab='samples';ui.sForm=null;ui.sTab='stock';ui.smM=curYm();ui.sBack=null;render();window.scrollTo(0,0);break;
+    case 'sfPick':ui.sPick=(ui.sPick===ds.v?null:ds.v);ui.sPq='';render();break;
+    case 'sfPickP':{var spf=ui.sForm;if(!spf)break;spf.p=ds.p;if(!spf.uUser)spf.u=lastUnit(ds.p);ui.sPick=null;ui.sPq='';render();break;}
+    case 'sfTrk':ui.sOpenT=(ui.sOpenT===ds.id?null:ds.id);render();break;
+    case 'sfPickD':{var sdf=ui.sForm,sdd=docById(ds.id);if(!sdf||!sdd)break;sdf.doc=sdd.name;sdf.did=sdd.id;ui.sPick=null;render();break;}
     case 'samTab':ui.sTab=ds.v;ui.sForm=null;render();break;
-    case 'samNew':ui.sForm={k:ds.k,p:'',doc:'',did:'',q:'',u:'Strip',d:isoOf(new Date())};ui.sTab=ds.k==='out'?'given':'recv';render();break;
-    case 'samFor':{var sd=docById(ds.id);if(!sd)break;ui.sForm={k:'out',p:'',doc:sd.name,did:sd.id,q:'',u:'Strip',d:ui.date||isoOf(new Date())};ui.tab='samples';ui.sTab='given';ui.smM=(ui.date||curYm()).slice(0,7);ui.sBack='today';render();window.scrollTo(0,0);break;}
-    case 'samCancel':ui.sForm=null;if(ui.sBack==='today'){ui.sBack=null;ui.tab='today';}render();window.scrollTo(0,0);break;
+    case 'samNew':ui.sPick=null;ui.sPq='';ui.sForm={k:ds.k,p:'',doc:'',did:'',q:'',u:'Strip',d:isoOf(new Date())};ui.sTab=ds.k==='out'?'given':'recv';render();break;
+    case 'samFor':{var sd=docById(ds.id);if(!sd)break;ui.sPick=null;ui.sPq='';ui.sForm={k:'out',p:'',doc:sd.name,did:sd.id,q:'',u:'Strip',d:ui.date||isoOf(new Date())};ui.tab='samples';ui.sTab='given';ui.smM=(ui.date||curYm()).slice(0,7);ui.sBack='today';render();window.scrollTo(0,0);break;}
+    case 'samCancel':ui.sForm=null;ui.sPick=null;if(ui.sBack==='today'){ui.sBack=null;ui.tab='today';}render();window.scrollTo(0,0);break;
     case 'samSave':{
       var sf=ui.sForm;if(!sf)break;var sp=String(sf.p).trim(),sq=Number(sf.q)||0,sdoc=String(sf.doc).trim();
       if(!sp){toast('Choose the product first');break;}
@@ -3669,6 +3693,7 @@ document.addEventListener('input',function(e){
   }
 });
 document.addEventListener('change',function(e){
+  if(e.target.id==='sfPq')return;
   if(sfSet(e.target))return;
   var el=e.target,day,t,d;
   if(el.dataset&&el.dataset.mg){ui.mergeTo=el.value;ui.confirm=null;return;}
