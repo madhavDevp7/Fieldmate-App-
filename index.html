@@ -3,7 +3,7 @@
 <title>FieldMate</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap"></noscript>
 <meta name="color-scheme" content="light dark">
 <style>
 /* Layout: phone-first field diary. Sticky header, one scrolling column, fixed bottom tabs (Today / Report / Tracks). */
@@ -522,6 +522,7 @@ body.menu-open .drawer{transform:none;visibility:visible}
     <button type="button" data-act="openData" data-sec="bk">Backup and Restore</button>
   </div>
   <button type="button" class="dr-item" data-act="openPortfolio"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg><span>Product portfolio</span></button>
+  <button type="button" class="dr-item" data-act="chkUpd"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg><span>Check for update</span></button>
   <button type="button" class="dr-item" id="drInstall" data-act="installApp" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Install FieldMate</span></button>
   <button type="button" class="dr-item" id="drNews" data-act="newsOpen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.4 5.2 5.6.7-4.1 3.9 1 5.6L12 15.6 7.1 18.4l1-5.6L4 8.9l5.6-.7z"/></svg><span>What&#8217;s new</span><i id="nnew" class="ndot" hidden></i></button>
   <button type="button" class="dr-item" id="drSet" data-act="menuSet" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span><i id="nsnd" class="ndot" hidden></i><svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5l8 7-8 7z"/></svg></button>
@@ -530,7 +531,7 @@ body.menu-open .drawer{transform:none;visibility:visible}
     <div class="dr-row"><span class="lab">Vibration</span><button type="button" class="tgl" id="swVib" role="switch" aria-checked="true" aria-label="Vibration" data-act="vibToggle"></button></div>
     <div class="dr-row" id="rowTheme"><span class="lab">Theme</span><div class="tyseg" id="themeSeg"><button type="button" data-act="theme" data-v="auto" aria-pressed="true">Auto</button><button type="button" data-act="theme" data-v="light" aria-pressed="false">Light</button><button type="button" data-act="theme" data-v="dark" aria-pressed="false">Dark</button></div></div>
   </div>
-  <div class="dr-foot"><p class="ver">FieldMate v56</p><p class="credit">Designed &amp; developed by <b>Madhav Lokhande</b><br>© 2026 · All rights reserved</p></div>
+  <div class="dr-foot"><p class="ver">FieldMate v58</p><p class="credit">Designed &amp; developed by <b>Madhav Lokhande</b><br>© 2026 · All rights reserved</p></div>
 </aside>
 <nav class="tabs" id="tabs" aria-label="Sections">
   <div class="tabs-in">
@@ -566,7 +567,7 @@ body.menu-open .drawer{transform:none;visibility:visible}
 (function(){
 'use strict';
 var LS='dwf-state-v1';
-var APP_VER=56;
+var APP_VER=58;
 function applyTheme(){var m='auto';try{m=localStorage.getItem('dwf-theme')||'auto';}catch(e){}var r=document.documentElement;if(m==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',m);document.querySelectorAll('#themeSeg button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v===m));});}
 applyTheme();
 var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -940,10 +941,9 @@ function greetHtml(){
 }
 
 /* ---------- v37: what's new ---------- */
-var NEWS={ver:56,items:[
- {t:'Samples moved',d:'Samples is now a switch at the top of Doctors: Tracks, Medicals, Adjustments, Samples.'},
- {t:'Easier choosing',d:'In Samples, choose a product from a list, and choose a doctor track by track.'},
- {t:'One place only',d:'Adjustments and Samples no longer appear on the Month screen.'}]};
+var NEWS={ver:58,items:[
+ {t:'Opens faster',d:'The app now opens straight from your phone and updates itself in the background.'},
+ {t:'New app icon',d:'A new navy icon with your logo. It shows after you install the app again.'}]};
 function countUp(){
   try{if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;}catch(e){}
   document.querySelectorAll('#view [data-cu]').forEach(function(el){
@@ -3488,6 +3488,7 @@ function act(a,ds){
     case 'dsOpen':ui.ds=ds.id;dsRender();break;
     case 'dsClose':ui.ds=null;dsRender();render();break;
     case 'dsProd':{var dd=docById(ui.ds);if(!dd)break;var ix2=dd.products.findIndex(function(x){return x.toLowerCase()===ds.p.toLowerCase();});if(ix2>=0)dd.products.splice(ix2,1);else dd.products.push(ds.p);touch();dsRender();render();break;}
+    case 'chkUpd':setMenu(false);toast('Checking for updates');chkUpd(true);break;
     case 'updNow':(async function(){try{var rg=await navigator.serviceWorker.getRegistrations();for(var i=0;i<rg.length;i++)await rg[i].unregister();var ks=await caches.keys();for(var j=0;j<ks.length;j++)await caches.delete(ks[j]);}catch(e){}location.reload();})();break;
     case 'installApp':if(window.__ip){window.__ip.prompt();window.__ip=null;var ib=$('#drInstall');if(ib)ib.hidden=true;}break;
     case 'adjOpen':ui.tab='medicals';ui.editMed=null;ui.medTrack=null;ui.plan=null;ui.portfolio=false;ui.confirm=null;ui.adj={ym:curYm(),form:null,med:null,f:'all'};setMenu(false);render();window.scrollTo(0,0);break;
@@ -3774,14 +3775,20 @@ render();
   setTimeout(hide,2200);
 })();
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
-function checkUpdate(){
+var lastUpd=0;
+function chkUpd(manual){
   try{
-    if(window.claude||location.protocol.indexOf('http')!==0)return;
-    setTimeout(function(){fetch('index.html',{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
-      var m=/var APP_VER=(\d+)/.exec(t);if(m&&Number(m[1])>APP_VER){var b=$('#updbar');if(b)b.hidden=false;}
-    }).catch(function(){});},4000);
+    if(window.claude||location.protocol.indexOf('http')!==0){if(manual)toast('Updates work in the installed app');return;}
+    lastUpd=Date.now();
+    fetch('index.html?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
+      var m=/var APP_VER=(\d+)/.exec(t);
+      if(m&&Number(m[1])>APP_VER){if(manual){act('updNow',{});}else{var b=$('#updbar');if(b)b.hidden=false;}}
+      else if(manual)toast(m?'You have the latest version (v'+APP_VER+')':'Could not check. Try again with internet on.');
+    }).catch(function(){if(manual)toast('Could not check. Try again with internet on.');});
   }catch(e){}
 }
+function checkUpdate(){setTimeout(function(){chkUpd(false);},4000);}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&Date.now()-lastUpd>60000)chkUpd(false);});
 checkUpdate();
 function afterGreet(){maybeGreet();setTimeout(maybeNews,300);}
 function afterInit(){if(window.spGone||!window.spReady){afterGreet();return;}window.spAfter=afterGreet;window.spReady();}
